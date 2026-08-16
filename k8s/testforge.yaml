@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: testforge-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: testforge-api
+  template:
+    metadata:
+      labels:
+        app: testforge-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/YOUR_USERNAME/testforge-api:latest
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: testforge-api
+spec:
+  selector:
+    app: testforge-api
+  ports:
+    - port: 80
+      targetPort: 8000
